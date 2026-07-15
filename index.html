@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pantry Shelf — Inventory</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --wood-1: #5b3a24;
+    --wood-2: #4a2e1c;
+    --wood-3: #6e4a2c;
+    --tile: #efe6d6;
+    --tile-line: #d9c9a8;
+    --ink: #3a2a1b;
+    --ink-soft: #7a6752;
+    --cream: #fbf4e6;
+
+    --orange: #d9822b;
+    --orange-deep: #b5661a;
+    --pink: #d1587a;
+    --pink-deep: #a83f5c;
+    --green: #7c9a4a;
+    --green-deep: #5c7635;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    font-family: 'Manrope', sans-serif;
+    color: var(--ink);
+    background: var(--tile);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Backsplash tile top ---------- */
+  .backsplash{
+    position: relative;
+    height: 210px;
+    background:
+      repeating-linear-gradient(0deg, var(--tile-line) 0 2px, transparent 2px 62px),
+      repeating-linear-gradient(90deg, var(--tile-line) 0 2px, transparent 2px 62px),
+      var(--tile);
+    overflow: hidden;
+    border-bottom: 6px solid var(--wood-2);
+  }
+  .backsplash::after{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(600px 260px at 50% 0%, rgba(255,255,255,.5), transparent 70%);
+  }
+
+  /* hanging string light */
+  .lights{
+    position:absolute; top:0; left:0; right:0;
+    display:flex; justify-content: space-evenly;
+    padding-top: 4px;
+    z-index: 3;
+  }
+  .bulb{
+    width: 12px; height: 15px;
+    border-radius: 50% 50% 45% 45%;
+    background: radial-gradient(circle at 35% 30%, #fff6d8, var(--orange) 70%);
+    box-shadow: 0 0 10px 2px rgba(217,130,43,.55);
+    margin-top: 26px;
+    animation: glow 2.6s ease-in-out infinite;
+  }
+  .bulb:nth-child(odd){ animation-delay: .5s; }
+  .bulb:nth-child(3n){ animation-delay: 1.1s; }
+  @keyframes glow{
+    0%,100%{ opacity: .55; transform: scale(1); }
+    50%{ opacity: 1; transform: scale(1.12); }
+  }
+
+  /* steam from a little pot icon */
+  .pot-wrap{
+    position: absolute;
+    left: 50%; top: 46px;
+    transform: translateX(-50%);
+    z-index: 4;
+  }
+  .pot{
+    width: 46px; height: 26px;
+    background: var(--ink);
+    border-radius: 0 0 10px 10px;
+    position: relative;
+  }
+  .pot::before{
+    content:"";
+    position:absolute; top:-6px; left:-4px; right:-4px;
+    height: 6px;
+    background: var(--ink);
+    border-radius: 4px;
+  }
+  .steam{
+    position:absolute;
+    bottom: 100%;
+    width: 5px;
+    border-radius: 3px;
+    background: rgba(58,42,27,.28);
+    animation: rise 3.2s ease-in infinite;
+  }
+  .steam.s1{ left: 6px; height: 20px; animation-delay: 0s; }
+  .steam.s2{ left: 20px; height: 26px; animation-delay: .8s; }
+  .steam.s3{ left: 34px; height: 18px; animation-delay: 1.6s; }
+  @keyframes rise{
+    0%{ transform: translateY(0) scaleX(1); opacity: 0; }
+    15%{ opacity:.7; }
+    100%{ transform: translateY(-38px) scaleX(1.8); opacity: 0; }
+  }
+
+  header{
+    position: relative;
+    z-index: 5;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 100px 24px 8px;
+    text-align: center;
+  }
+  .eyebrow{
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    opacity: 0;
+    animation: rise-in .7s ease forwards;
+  }
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(2.3rem, 6vw, 3.8rem);
+    margin: 8px 0 4px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    opacity: 0;
+    animation: rise-in .8s ease .1s forwards;
+  }
+  h1 em{
+    font-style: italic;
+    font-weight: 400;
+    color: var(--orange-deep);
+  }
+  .sub{
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 460px;
+    margin: 0 auto;
+    opacity: 0;
+    animation: rise-in .8s ease .2s forwards;
+  }
+  @keyframes rise-in{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ---------- Search ---------- */
+  .search-wrap{
+    position: sticky;
+    top: 14px;
+    z-index: 20;
+    max-width: 540px;
+    margin: 26px auto 6px;
+    padding: 0 24px;
+    opacity: 0;
+    animation: rise-in .8s ease .3s forwards;
+  }
+  .search-box{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: var(--cream);
+    border: 2px solid var(--wood-3);
+    border-radius: 999px;
+    padding: 12px 20px;
+    box-shadow: 0 10px 26px rgba(74,46,28,.18);
+    transition: box-shadow .25s ease, transform .25s ease;
+  }
+  .search-box:focus-within{
+    box-shadow: 0 10px 30px rgba(217,130,43,.3);
+    transform: translateY(-1px);
+  }
+  .search-box svg{ flex: none; opacity: .55; color: var(--ink-soft); }
+  .search-box input{
+    flex:1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--ink);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+  }
+  .search-box input::placeholder{ color: var(--ink-soft); }
+  .count-pill{
+    font-size: 12px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* ---------- Wood body ---------- */
+  main{
+    position: relative;
+    z-index: 2;
+    background:
+      repeating-linear-gradient(90deg, var(--wood-1) 0 3px, var(--wood-3) 3px 6px),
+      linear-gradient(180deg, var(--wood-1), var(--wood-2));
+    padding: 60px 24px 110px;
+  }
+  main::before{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(900px 400px at 50% 0%, rgba(0,0,0,.18), transparent 60%);
+    pointer-events:none;
+  }
+
+  .shelf-row{
+    max-width: 1080px;
+    margin: 0 auto 70px;
+    position: relative;
+  }
+  .shelf-row:last-child{ margin-bottom: 0; }
+
+  .shelf-plank{
+    height: 18px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #7a5230, #3f2818);
+    box-shadow: 0 10px 18px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.08);
+    margin-bottom: -14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .jars{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 26px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .jar{
+    background: var(--cream);
+    border-radius: 22px 22px 30px 30px;
+    padding: 0 0 18px;
+    position: relative;
+    box-shadow: 0 18px 30px rgba(0,0,0,.35);
+    opacity: 0;
+    transform: translateY(30px) scale(.97);
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .jar.reveal{
+    animation: jarIn .7s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes jarIn{
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .jar:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 26px 40px rgba(0,0,0,.45);
+  }
+  .jar:hover .lid{
+    transform: rotate(-3deg) translateY(-2px);
+  }
+
+  .lid{
+    height: 34px;
+    border-radius: 14px 14px 4px 4px;
+    margin: 0 14px;
+    position: relative;
+    top: -14px;
+    display:flex;
+    align-items:center;
+    justify-content: center;
+    transition: transform .3s ease;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.15), 0 4px 8px rgba(0,0,0,.25);
+  }
+  .lid::after{
+    content:"";
+    position:absolute;
+    top: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 40%; height: 4px;
+    border-radius: 3px;
+    background: rgba(255,255,255,.35);
+  }
+  .jar.orange .lid{ background: linear-gradient(180deg, var(--orange), var(--orange-deep)); }
+  .jar.pink .lid{ background: linear-gradient(180deg, var(--pink), var(--pink-deep)); }
+  .jar.green .lid{ background: linear-gradient(180deg, var(--green), var(--green-deep)); }
+
+  .jar-head{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 2px 22px 14px;
+    margin-top: -16px;
+  }
+  .jar-title{
+    font-family:'Fraunces', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .jar-tag{
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  .item-count{
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    background: rgba(58,42,27,.06);
+    border: 1px solid rgba(58,42,27,.15);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  ul.items{
+    list-style: none;
+    margin: 0; padding: 0 18px;
+    display:flex; flex-direction: column;
+  }
+  ul.items li{
+    display:flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 6px;
+    border-bottom: 1px dashed #d9c9a8;
+    font-size: 14.5px;
+    transition: background .2s ease, transform .15s ease;
+    border-radius: 6px;
+  }
+  ul.items li:last-child{ border-bottom: none; }
+  ul.items li:hover{ background: rgba(217,130,43,.08); transform: translateX(2px); }
+  ul.items li .name{ color: var(--ink); }
+  ul.items li .qty{ color: var(--ink-soft); font-size: 13px; white-space: nowrap; }
+  ul.items li.hide{ display:none; }
+
+  mark{ background: transparent; font-weight: 800; }
+  .jar.orange mark{ color: var(--orange-deep); }
+  .jar.pink mark{ color: var(--pink-deep); }
+  .jar.green mark{ color: var(--green-deep); }
+
+  .empty-state{
+    text-align:center;
+    color: var(--cream);
+    opacity: .8;
+    padding: 40px 20px;
+    font-size: 14px;
+    display:none;
+    position: relative; z-index: 2;
+  }
+
+  footer{
+    text-align:center;
+    color: rgba(251,244,230,.55);
+    font-size: 12.5px;
+    padding: 26px 24px 40px;
+    background: var(--wood-2);
+    position: relative; z-index: 2;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="backsplash">
+  <div class="lights">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+  <div class="pot-wrap">
+    <div class="pot">
+      <div class="steam s1"></div>
+      <div class="steam s2"></div>
+      <div class="steam s3"></div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="eyebrow">Kitchen Inventory</div>
+  <h1>What's on the <em>shelf</em></h1>
+  <div class="sub">Three jars, one pantry. Search below and watch the shelf sort itself.</div>
+</header>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="search" type="text" placeholder="Search an item… e.g. minapappu" autocomplete="off">
+    <span class="count-pill" id="countPill"></span>
+  </div>
+</div>
+
+<main>
+
+  <div class="shelf-row">
+    <div class="shelf-plank"></div>
+    <div class="jars" id="grid">
+
+      <section class="jar orange" data-can="orange">
+        <div class="lid"></div>
+        <div class="jar-head">
+          <div>
+            <div class="jar-title">Orange Jar</div>
+            <div class="jar-tag">Everyday staples</div>
+          </div>
+          <div class="item-count" data-count></div>
+        </div>
+        <ul class="items">
+          <li><span class="name">Appadalu</span><span class="qty">6 pkts</span></li>
+          <li><span class="name">Avalu</span><span class="qty"></span></li>
+          <li><span class="name">Avapodi</span><span class="qty">1/2 kg</span></li>
+          <li><span class="name">Bellamu</span><span class="qty"></span></li>
+          <li><span class="name">Bobbarlu</span><span class="qty"></span></li>
+          <li><span class="name">Dodduppu</span><span class="qty">2 kgs</span></li>
+          <li><span class="name">Ethadi cleaning powder</span><span class="qty"></span></li>
+          <li><span class="name">Everest chat masala</span><span class="qty"></span></li>
+          <li><span class="name">Fryms</span><span class="qty"></span></li>
+          <li><span class="name">Gandam powder</span><span class="qty"></span></li>
+          <li><span class="name">Inguva</span><span class="qty">2</span></li>
+          <li><span class="name">Kibbari powder</span><span class="qty"></span></li>
+          <li><span class="name">Knorr soup</span><span class="qty"></span></li>
+          <li><span class="name">Kumkuma</span><span class="qty"></span></li>
+          <li><span class="name">Maggi</span><span class="qty"></span></li>
+          <li><span class="name">Mentulu</span><span class="qty"></span></li>
+          <li><span class="name">Minumulu</span><span class="qty"></span></li>
+          <li><span class="name">Mtr sambar powder</span><span class="qty">2 pkts</span></li>
+          <li><span class="name">Nuvvulu</span><span class="qty"></span></li>
+          <li><span class="name">Paspu</span><span class="qty"></span></li>
+          <li><span class="name">Pasta</span><span class="qty"></span></li>
+          <li><span class="name">Pesarlu</span><span class="qty"></span></li>
+          <li><span class="name">Popcorn dry</span><span class="qty"></span></li>
+          <li><span class="name">Putnalu</span><span class="qty">1/2 kg</span></li>
+          <li><span class="name">Sambar</span><span class="qty">2</span></li>
+          <li><span class="name">Senagapindi</span><span class="qty">1/2 kg</span></li>
+          <li><span class="name">Sesum millets</span><span class="qty">3</span></li>
+        </ul>
+      </section>
+
+      <section class="jar pink" data-can="pink">
+        <div class="lid"></div>
+        <div class="jar-head">
+          <div>
+            <div class="jar-title">Pink Jar</div>
+            <div class="jar-tag">Pulses &amp; grains</div>
+          </div>
+          <div class="item-count" data-count></div>
+        </div>
+        <ul class="items">
+          <li><span class="name">Avalu</span><span class="qty"></span></li>
+          <li><span class="name">Bobbarlu</span><span class="qty"></span></li>
+          <li><span class="name">Kandipappu</span><span class="qty">2 kgs</span></li>
+          <li><span class="name">Kobbari powder</span><span class="qty">3 pkts</span></li>
+          <li><span class="name">Minapappu</span><span class="qty">3 kgs</span></li>
+          <li><span class="name">Nalla minappappu</span><span class="qty">1 kg</span></li>
+          <li><span class="name">Pasupu</span><span class="qty"></span></li>
+          <li><span class="name">Salt</span><span class="qty">1 pkt</span></li>
+          <li><span class="name">Samiya</span><span class="qty">1 kg</span></li>
+          <li><span class="name">Senagapappu</span><span class="qty">5 kgs</span></li>
+          <li><span class="name">Ulavalu</span><span class="qty"></span></li>
+        </ul>
+      </section>
+
+      <section class="jar green" data-can="green">
+        <div class="lid"></div>
+        <div class="jar-head">
+          <div>
+            <div class="jar-title">Green Jar</div>
+            <div class="jar-tag">May purchase</div>
+          </div>
+          <div class="item-count" data-count></div>
+        </div>
+        <ul class="items">
+          <li><span class="name">Bombai ravva</span><span class="qty"></span></li>
+          <li><span class="name">Chole masala pkt</span><span class="qty"></span></li>
+          <li><span class="name">Coffee powder</span><span class="qty">1/2 kg</span></li>
+          <li><span class="name">Dalchini pkt</span><span class="qty"></span></li>
+          <li><span class="name">Dhaniyalu</span><span class="qty">3 pkts</span></li>
+          <li><span class="name">Endumirchi</span><span class="qty">1/4 kg</span></li>
+          <li><span class="name">Everest Sahi biryani masala</span><span class="qty"></span></li>
+          <li><span class="name">Goduma ravva</span><span class="qty"></span></li>
+          <li><span class="name">Jeera pkt</span><span class="qty"></span></li>
+          <li><span class="name">Liggad papad</span><span class="qty">1 pkt</span></li>
+          <li><span class="name">Miriyalu pkt</span><span class="qty"></span></li>
+          <li><span class="name">Mustard oil bottle</span><span class="qty"></span></li>
+          <li><span class="name">Nuvvula nune</span><span class="qty">100 gms</span></li>
+          <li><span class="name">Pela vodiyalu</span><span class="qty"></span></li>
+          <li><span class="name">Rai powder pkt</span><span class="qty"></span></li>
+          <li><span class="name">Rin soaps</span><span class="qty">4</span></li>
+          <li><span class="name">Telangana pindi</span><span class="qty"></span></li>
+          <li><span class="name">Veg Hakka noodles</span><span class="qty"></span></li>
+          <li><span class="name">Wheat flour</span><span class="qty"></span></li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="empty-state" id="emptyState">No items match your search.</div>
+
+</main>
+
+<footer>Tap the search bar and start typing — matches highlight instantly across every jar.</footer>
+
+<script>
+  const searchInput = document.getElementById('search');
+  const jars = document.querySelectorAll('.jar');
+  const countPill = document.getElementById('countPill');
+  const emptyState = document.getElementById('emptyState');
+
+  // reveal-on-load animation, staggered
+  jars.forEach((jar, i) => {
+    jar.style.animationDelay = (0.15 * i) + 's';
+    requestAnimationFrame(() => jar.classList.add('reveal'));
+  });
+
+  function setCounts(){
+    let total = 0;
+    jars.forEach(jar => {
+      const visible = jar.querySelectorAll('li:not(.hide)').length;
+      jar.querySelector('[data-count]').textContent = visible + ' items';
+      total += visible;
+    });
+    return total;
+  }
+
+  function highlight(el, query){
+    const original = el.dataset.original || el.textContent;
+    el.dataset.original = original;
+    if(!query){ el.innerHTML = original; return; }
+    const idx = original.toLowerCase().indexOf(query.toLowerCase());
+    if(idx === -1){ el.innerHTML = original; return; }
+    el.innerHTML = original.slice(0, idx) + '<mark>' + original.slice(idx, idx+query.length) + '</mark>' + original.slice(idx+query.length);
+  }
+
+  function runSearch(){
+    const q = searchInput.value.trim().toLowerCase();
+    let anyVisible = false;
+
+    jars.forEach(jar => {
+      const items = jar.querySelectorAll('ul.items li');
+      let jarHasMatch = false;
+      items.forEach(li => {
+        const nameEl = li.querySelector('.name');
+        const text = nameEl.dataset.original || nameEl.textContent;
+        const match = text.toLowerCase().includes(q);
+        li.classList.toggle('hide', !!q && !match);
+        if(match) jarHasMatch = true;
+        highlight(nameEl, q);
+      });
+      jar.style.display = (q && !jarHasMatch) ? 'none' : '';
+      if(!q || jarHasMatch) anyVisible = true;
+    });
+
+    const total = setCounts();
+    countPill.textContent = q ? (total + ' found') : '56 items total';
+    emptyState.style.display = (q && !anyVisible) ? 'block' : 'none';
+  }
+
+  searchInput.addEventListener('input', runSearch);
+  runSearch();
+</script>
+
+</body>
+</html>
